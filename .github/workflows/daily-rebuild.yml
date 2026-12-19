@@ -1,0 +1,19 @@
+# 首頁「近期活動」與 /events 的分組是 build 時決定的，
+# 每天台北 00:05 觸發 Cloudflare Pages 重新 build，讓已結束的活動移到過往活動。
+name: Daily rebuild
+
+on:
+  schedule:
+    - cron: "5 16 * * *" # UTC 16:05 = 台北 00:05
+  workflow_dispatch:
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare Pages deploy hook
+        env:
+          HOOK: ${{ secrets.CF_PAGES_DEPLOY_HOOK }}
+        run: |
+          test -n "$HOOK" || { echo "CF_PAGES_DEPLOY_HOOK secret 未設定"; exit 1; }
+          curl -fsS -X POST "$HOOK"
