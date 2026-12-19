@@ -100,7 +100,7 @@ const scenes = [
       <section>
         <div class="reveal">
           <span class="eyebrow">Equipment</span>
-          <h2 class="mt-6 mb-10">棚內設備</h2>
+          <h2 class="section-title mt-3 mb-10">棚內設備</h2>
         </div>
         <div class="grid gap-5 md:grid-cols-2">
           <div class="shell reveal">
@@ -128,7 +128,7 @@ const scenes = [
       <section>
         <div class="reveal">
           <span class="eyebrow">Floor plan</span>
-          <h2 class="mt-6 mb-10">空間平面圖</h2>
+          <h2 class="section-title mt-3 mb-10">空間平面圖</h2>
         </div>
         <div class="shell shell-interactive reveal">
           <div id="floor-plan" class="core-media overflow-x-auto md:overflow-x-visible">
@@ -166,7 +166,7 @@ const scenes = [
                 </div>
                 <div class="reveal" style="--reveal-delay:120ms">
                   <span class="eyebrow">{scene.label}</span>
-                  <h2 class="mt-6 mb-6">{scene.title}</h2>
+                  <h2 class="section-title mt-3 mb-6">{scene.title}</h2>
                   <div class="text-cream/75" set:html={scene.body} />
                 </div>
               </div>
@@ -198,7 +198,7 @@ const scenes = [
       <section>
         <div class="reveal">
           <span class="eyebrow">Gallery</span>
-          <h2 class="mt-6 mb-10">其他場景照片</h2>
+          <h2 class="section-title mt-3 mb-10">其他場景照片</h2>
         </div>
         <div class="reveal">
           <PhotoGallery dir="other" alt="Yaran 野蘭攝影棚其他場景照" />

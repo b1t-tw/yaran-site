@@ -15,14 +15,23 @@ interface Props {
   noindex?: boolean;
   /* Meta Pixel ViewContent 參數；有給才送（目前只有方案頁，content_ids 需對應商品目錄 g:id） */
   viewContent?: Record<string, unknown>;
+  /* 分享預覽與 meta description；不給就用站名與首頁主圖（目前只有活動頁會給） */
+  description?: string;
+  image?: ImageMetadata;
 }
 
-const { title, eyebrow = "Yaran Studio", noindex = false, viewContent } = Astro.props;
+const {
+  title,
+  eyebrow = "Yaran Studio",
+  noindex = false,
+  viewContent,
+  description = 'YARAN 野蘭攝影棚',
+  image = hero1,
+} = Astro.props;
 const fullTitle = `${title} - YARAN 野蘭攝影棚`;
-const description = 'YARAN 野蘭攝影棚';
 
 // 分享預覽圖：原圖 2560px 太重，縮成 1200px 寬；og:image 需要絕對網址
-const ogImage = await getImage({ src: hero1, format: 'jpeg', quality: 80, width: 1200 });
+const ogImage = await getImage({ src: image, format: 'jpeg', quality: 80, width: 1200 });
 const ogImageUrl = new URL(ogImage.src, Astro.site);
 
 // 背景圖樣清單（放在 public/patterns/），每次載入隨機挑一張
@@ -209,7 +218,7 @@ const patterns = Object.keys(import.meta.glob('/public/patterns/*.png')).map(
           <div class="text-center">
             <div class="site-container pt-14 pb-2 md:pt-20">
               <span class="eyebrow reveal">{eyebrow}</span>
-              <h1 class="mt-7 reveal" style="--reveal-delay:100ms">
+              <h1 class="mt-4 reveal" style="--reveal-delay:100ms">
                 {title}
               </h1>
             </div>

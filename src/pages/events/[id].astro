@@ -1,0 +1,153 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { Image, getImage } from "astro:assets";
+import { getCollection, render } from "astro:content";
+import { Icon } from "astro-icon/components";
+import EventStatus from "../../components/EventStatus.astro";
+import PhotoGallery from "../../components/PhotoGallery.astro";
+import { eventDir, formatEventTime, formatDateTime, signupDeadline, summaryOf, toTaipeiISO } from "../../lib/events";
+
+export async function getStaticPaths() {
+  const events = await getCollection("events");
+  return events.map((event) => ({ params: { id: event.id }, props: { event } }));
+}
+
+const { event } = Astro.props;
+const { data } = event;
+const { Content } = await render(event);
+const deadline = signupDeadline(event);
+const summary = summaryOf(event);
+
+// 與 Layout 的 og:image 同參數，產出同一張圖
+const shareImage = await getImage({ src: data.cover, format: "jpeg", quality: 80, width: 1200 });
+
+// schema.org Event：讓 Google 搜尋可以顯示活動資訊
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Event",
+  name: data.title,
+  description: summary,
+  startDate: toTaipeiISO(data.startAt, data.timeTbd),
+  endDate: toTaipeiISO(data.endAt, data.timeTbd),
+  eventStatus: "https://schema.org/EventScheduled",
+  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+  location: {
+    "@type": "Place",
+    name: data.location,
+    address: { "@type": "PostalAddress", streetAddress: data.address, addressCountry: "TW" },
+  },
+  image: [new URL(shareImage.src, Astro.site).href],
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  organizer: { "@type": "Organization", name: "YARAN 野蘭攝影棚", url: Astro.site!.href },
+  ...(data.signupUrl && {
+    offers: {
+      "@type": "Offer",
+      url: data.signupUrl,
+      validThrough: toTaipeiISO(deadline),
+      availability: "https://schema.org/InStock",
+    },
+  }),
+};
+
+const infoRows = [
+  { icon: "mdi:calendar-clock", label: "時間", value: formatEventTime(data) },
+  { icon: "ic:baseline-location-on", label: "地點", value: `${data.location}\n${data.address}` },
+  // 截止時間沒另外填時等於開始時間，跟上一列重複，就不列
+  ...(data.signupUrl && data.signupDeadline
+    ? [{ icon: "mdi:clipboard-text-clock", label: "報名截止", value: formatDateTime(deadline) }]
+    : []),
+];
+---
+
+<Layout title={data.title} eyebrow="Event" description={summary} image={data.cover}>
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")}
+  />
+
+  <main class="section-tight">
+    <div class="site-container">
+      <section class="grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-start md:gap-14">
+        {/* 主視覺通常有字，不裁切，照原比例顯示 */}
+        <div class="core-media reveal border border-hairline md:sticky md:top-24">
+          <Image
+            src={data.cover}
+            alt={data.title}
+            format="webp"
+            quality={85}
+            width={1000}
+            loading="eager"
+            class="h-auto w-full"
+          />
+        </div>
+
+        <div class="reveal" style="--reveal-delay:100ms">
+          {data.summary && <p class="mb-8 text-cream/80">{data.summary}</p>}
+          <dl class="mb-10 flex flex-col gap-5">
+            {
+              infoRows.map((row) => (
+                <div>
+                  <dt class="flex items-center gap-2 text-sm tracking-[0.12em] text-cream/55">
+                    <Icon name={row.icon} class="flex-none text-base text-primary-light/70" />
+                    {row.label}
+                  </dt>
+                  <dd class="m-0 mt-1 pl-6 whitespace-pre-line">{row.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <EventStatus deadline={deadline} end={data.endAt} signupUrl={data.signupUrl} />
+
+          {/* 內文自帶 ## 小標，直接當 h2 用；不包卡殼，跟資訊同一欄往下讀 */}
+          <article class="event-body mt-14">
+            <Content />
+          </article>
+        </div>
+      </section>
+
+      {/* 資料夾裡除了 cover 以外的照片；沒有就不輸出 */}
+      <PhotoGallery dir={eventDir(event)} alt={data.title}>
+        <div class="reveal mt-20" slot="heading">
+          <span class="eyebrow">Gallery</span>
+          <h2 class="section-title mt-3 mb-10">活動照片</h2>
+        </div>
+      </PhotoGallery>
+
+      <div class="mt-20 text-center">
+        <a href="/events" class="btn btn-ghost">
+          <span class="btn-label">查看所有活動</span>
+        </a>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  /* Markdown 內文：沿用全站標題與條列樣式 */
+  .event-body :global(h2) {
+    margin-top: 3rem;
+    margin-bottom: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-hairline);
+    font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+    color: var(--color-primary-light);
+  }
+  .event-body :global(h3) {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    color: var(--color-primary-light);
+  }
+  .event-body > :global(h2:first-child) { padding-top: 0; border-top: 0; }
+  .event-body > :global(:first-child) { margin-top: 0; }
+  .event-body :global(ul),
+  .event-body :global(ol) {
+    margin-bottom: 0.75rem;
+    padding-left: 1.4rem;
+    color: rgb(247 242 228 / 0.8);
+  }
+  .event-body :global(ul) { list-style: disc; }
+  .event-body :global(ol) { list-style: decimal; }
+  .event-body :global(li::marker) { color: var(--color-accent); }
+  .event-body :global(p) { color: rgb(247 242 228 / 0.8); }
+</style>

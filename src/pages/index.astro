@@ -7,6 +7,8 @@ import BookingNotice from "../components/BookingNotice.astro";
 import BookingCta from "../components/BookingCta.astro";
 import StickyBookingBar from "../components/StickyBookingBar.astro";
 import { studioBooking } from "../lib/booking";
+import EventCard from "../components/EventCard.astro";
+import { getEvents } from "../lib/events";
 import { Icon } from "astro-icon/components";
 import logoH from "../assets/logo_h_gold.png";
 import logoV from "../assets/logo_v_gold.png";
@@ -16,6 +18,9 @@ import hero2 from "../assets/images/20260515_野蘭空間照_CXL_2170.jpg";
 import hero3 from "../assets/images/20260515_野蘭空間照_CXL_2222.jpg";
 import hero4 from "../assets/images/20260515_野蘭空間照_CXL_2301.jpg";
 import hero5 from "../assets/images/20260515_野蘭空間照_CXL_2327.jpg";
+
+// 首頁只放最近兩場，剛好一列；沒有活動就整段不出現
+const upcomingEvents = (await getEvents()).upcoming.slice(0, 2);
 
 const heroImages = [hero1, hero2, hero3, hero4, hero5];
 
@@ -105,12 +110,35 @@ const steps = [
   <Header />
 
   <main class="relative w-full">
+    {
+      upcomingEvents.length > 0 && (
+        <section class="section-tight">
+          <div class="site-container">
+            <div class="reveal">
+              <span class="eyebrow">Events</span>
+              <h2 class="section-title mt-3 mb-10">近期活動</h2>
+            </div>
+            <div class="grid gap-8 md:grid-cols-2">
+              {upcomingEvents.map((event, i) => (
+                <EventCard event={event} delay={i * 90} />
+              ))}
+            </div>
+            <div class="reveal mt-12 text-center">
+              <a href="/events" class="btn btn-ghost">
+                <span class="btn-label">查看所有活動</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      )
+    }
+
     {/* ── 交通方式：Editorial Split，左字右圖 ── */}
     <section class="section-tight">
       <div class="site-container grid gap-12 md:grid-cols-[1fr_1.1fr] md:items-center md:gap-16">
         <div class="reveal">
           <span class="eyebrow">Access</span>
-          <h2 class="mt-6 mb-8">交通方式</h2>
+          <h2 class="section-title mt-3 mb-8">交通方式</h2>
           <ul class="list-none space-y-0 pl-0">
             {
               transport.map((item) => (
@@ -149,7 +177,7 @@ const steps = [
       <div class="site-container">
         <div class="reveal max-w-3xl mx-auto">
           <span class="eyebrow">Booking</span>
-          <h2 class="mt-6 mb-8">馬上預約</h2>
+          <h2 class="section-title mt-3 mb-8">馬上預約</h2>
           <ul class="list-editorial text-cream/80">
             <li>攝影棚為全預約制，若無預約請勿前往。</li>
             <li>開放時間為 9am - 10pm，休息日於時間表上公告，非開放時間無法回覆訊息請見諒。</li>
@@ -193,7 +221,7 @@ const steps = [
         <div class="mx-auto mt-24 max-w-3xl">
           <div class="reveal">
             <span class="eyebrow">How it works</span>
-            <h2 class="mt-6 mb-12">預約方式</h2>
+            <h2 class="section-title mt-3 mb-12">預約方式</h2>
           </div>
           <ol class="list-none space-y-0 pl-0">
             {
@@ -348,8 +376,23 @@ const steps = [
       },
     });
 
+    // hero 捲出畫面就停 autoplay、捲回來再開。瀏覽器會暫停畫面外的淡入淡出動畫，
+    // 但 autoplay 照樣換頁，換頁事件堆起來，捲回頂端時就會一口氣閃過好幾張
+    const heroObserver = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) hero.autoplay.start();
+      else hero.autoplay.stop();
+    });
+    heroObserver.observe(heroEl);
+
     // 換頁後 autoplay 的計時器還會跑在被換掉的 DOM 上，要收掉
-    document.addEventListener("astro:before-swap", () => hero.destroy(), { once: true });
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        heroObserver.disconnect();
+        hero.destroy();
+      },
+      { once: true },
+    );
 
     const logo = document.getElementById("logo");
     const tagline = document.getElementById("hero-tagline");

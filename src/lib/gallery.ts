@@ -2,13 +2,17 @@ import { getImage } from "astro:assets";
 
 // glob 的 pattern 必須是字串字面值，所以掃整個 images 後再依 dir 過濾。
 // 用 lazy glob（不加 eager），只 await 需要的子集，避免每個 instance 都載入全部圖片 metadata。
-const allImages = import.meta.glob<{ default: ImageMetadata }>(
+const allImages = import.meta.glob<{ default: ImageMetadata }>([
   "/src/assets/images/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG}",
-);
+  // 活動照片與 index.md 放同一個資料夾；cover 是主視覺，不進照片集
+  "/src/content/events/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG}",
+  "!/src/content/events/*/cover.*",
+]);
 
-/** 取得指定資料夾（相對於 src/assets/images）內排序後的原始圖片 metadata */
+/** 取得指定資料夾（相對於 src/assets/images，或以 /src/ 開頭的絕對路徑）內排序後的原始圖片 metadata */
 export async function loadImages(dir: string): Promise<ImageMetadata[]> {
-  const prefix = `/src/assets/images/${dir.replace(/^\/|\/$/g, "")}/`;
+  const root = dir.startsWith("/src/") ? dir : `/src/assets/images/${dir}`;
+  const prefix = `${root.replace(/\/$/, "")}/`;
   const mods = await Promise.all(
     Object.entries(allImages)
       .filter(([path]) => path.startsWith(prefix))

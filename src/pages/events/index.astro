@@ -1,0 +1,52 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import EventCard from "../../components/EventCard.astro";
+import { getEvents } from "../../lib/events";
+
+const { upcoming, past } = await getEvents();
+---
+
+<Layout title="活動" eyebrow="Events" description="YARAN 野蘭攝影棚近期活動與過往活動紀錄">
+  <main class="section-tight">
+    <div class="site-container">
+      <section>
+        <div class="reveal">
+          <span class="eyebrow">Upcoming</span>
+          <h2 class="section-title mt-3 mb-10">近期活動</h2>
+        </div>
+        {
+          upcoming.length === 0 ? (
+            <div class="shell reveal">
+              <div class="core px-5 py-12 text-center text-cream/70 md:px-10">
+                目前沒有排定的活動。新活動會先公布在
+                <a href="https://www.instagram.com/yaran.studio_tw" target="_blank" rel="noopener">Instagram</a>。
+              </div>
+            </div>
+          ) : (
+            <div class="grid gap-8 md:grid-cols-2">
+              {upcoming.map((event, i) => (
+                <EventCard event={event} delay={(i % 2) * 90} />
+              ))}
+            </div>
+          )
+        }
+      </section>
+
+      {
+        past.length > 0 && (
+          <section class="mt-24 md:mt-32">
+            <div class="reveal">
+              <span class="eyebrow">Archive</span>
+              <h2 class="section-title mt-3 mb-10">過往活動</h2>
+            </div>
+            <div class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3">
+              {past.map((event, i) => (
+                <EventCard event={event} compact delay={(i % 3) * 70} />
+              ))}
+            </div>
+          </section>
+        )
+      }
+    </div>
+  </main>
+</Layout>
