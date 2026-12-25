@@ -20,6 +20,8 @@ const events = defineCollection({
         summary: z.string().optional(),
         startAt: z.date(),
         endAt: z.date(),
+        /** 多日期活動用：直接取代頁面顯示的時間，startAt／endAt 仍用於排序與報名狀態 */
+        timeText: z.string().optional(),
         /** 報名截止；不填就以活動開始時間為準 */
         signupDeadline: z.date().optional(),
         /** 外連報名表單；不填或留空字串就不顯示報名按鈕 */

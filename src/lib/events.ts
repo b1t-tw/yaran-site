@@ -66,6 +66,7 @@ export function formatRange(start: Date, end: Date) {
 
 /** 列表與單篇頁顯示的活動時間；只填日期的活動只列日期 */
 export function formatEventTime(data: EventEntry["data"]) {
+  if (data.timeText) return data.timeText;
   if (!data.timeTbd) return formatRange(data.startAt, data.endAt);
   const start = formatDate(data.startAt);
   const end = formatDate(data.endAt);
