@@ -4,6 +4,7 @@ summary: "與御空和服合作的五堂和服自著課程，從打底到太鼓�
 startAt: 2027-01-16T18:00:00+08:00
 endAt: 2027-04-03T21:00:00+08:00
 location: 野蘭攝影棚
+signupUrl: https://a.ecpay.tw/fqX6
 cover: ./cover.jpg
 ---
 

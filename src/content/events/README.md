@@ -14,9 +14,9 @@
 | 資料夾 | 時間 | 報名連結 |
 |---|---|---|
 | 2026-12-20-kimono-photo-meetup-wayo-setchu | 12/20 13:00–17:00 | 有 |
-| 2027-01-16-kimono-self-dressing-course | 1/16–4/3，每堂 18:00–21:00 | 待補 |
+| 2027-01-16-kimono-self-dressing-course | 1/16–4/3，每堂 18:00–21:00 | 有 |
 | 2027-01-17-wet-plate-portrait-booking | 1/17–1/18，時間待確認 | 待補 |
-| 2027-01-24-kimono-photo-meetup-aka-no-kai | 1/24，時間待確認 | 待補 |
+| 2027-01-24-kimono-photo-meetup-aka-no-kai | 1/24，時間待確認 | 有 |
 | 2027-02-21-classic-print-workshop | 2/21，時間待確認 | 待補 |
 | 2027-02-21-wet-plate-portrait-booking | 2/21–2/22，時間待確認 | 待補 |
 | 2027-02-27-kimono-industry-meetup | 2/27，時間待確認 | 待補 |
