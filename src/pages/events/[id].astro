@@ -57,9 +57,15 @@ const infoRows = [
     ? [{ icon: "mdi:clipboard-text-clock", label: "報名截止", value: formatDateTime(deadline) }]
     : []),
 ];
+
+// 活動頁 ViewContent：不帶 content_ids，避免干擾 Meta 商品目錄（/meta-catalog.xml）的商品配對
+const viewContent = {
+  content_name: data.title,
+  content_category: "活動",
+};
 ---
 
-<Layout title={data.title} eyebrow="Event" description={summary} image={data.cover}>
+<Layout title={data.title} eyebrow="Event" description={summary} image={data.cover} viewContent={viewContent}>
   <script
     is:inline
     type="application/ld+json"

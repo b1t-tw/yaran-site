@@ -13,7 +13,7 @@ interface Props {
   eyebrow?: string;
   /* 不讓搜尋引擎收錄（仍會跟隨連結）；同時要在 astro.config 的 sitemap filter 排除 */
   noindex?: boolean;
-  /* Meta Pixel ViewContent 參數；有給才送（目前只有方案頁，content_ids 需對應商品目錄 g:id） */
+  /* Meta Pixel ViewContent 參數；有給才送（方案頁與活動頁會給；只有方案頁帶 content_ids 對應商品目錄 g:id） */
   viewContent?: Record<string, unknown>;
   /* 分享預覽與 meta description；不給就用站名與首頁主圖（目前只有活動頁會給） */
   description?: string;
@@ -108,7 +108,7 @@ const patterns = Object.keys(import.meta.glob('/public/patterns/*.png')).map(
       fbq('init', '2839746599700251');
       fbq('track', 'PageView');
     </script>
-    <!-- Track booking CTA clicks as InitiateCheckout: frametime.app（租棚）與和服預約表單 -->
+    <!-- Track booking CTA clicks as InitiateCheckout: frametime.app（租棚）、和服預約表單與活動報名按鈕（[data-event-signup]） -->
     <script define:vars={{ kimonoBookingHref: kimonoBooking.href }}>
       // 站內 SPA 換頁後網址的 UTM 會消失：首次進站時存進 sessionStorage，外連 handoff 時再取用
       var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign'];
@@ -121,12 +121,47 @@ const patterns = Object.keys(import.meta.glob('/public/patterns/*.png')).map(
         return Object.keys(utm).length ? utm : null;
       }
       try {
-        var landingUtm = readUtm(new URLSearchParams(window.location.search));
+        var landingParams = new URLSearchParams(window.location.search);
+        var landingUtm = readUtm(landingParams);
         if (landingUtm) sessionStorage.setItem('yaran_landing_utm', JSON.stringify(landingUtm));
+        var landingFbclid = landingParams.get('fbclid');
+        if (landingFbclid) sessionStorage.setItem('yaran_landing_fbclid', landingFbclid);
       } catch (err) {}
 
-      // 和服預約表單：方案頁帶與 ViewContent 相同的商品參數（#fb-view-content），總覽頁沒有單一商品就不帶
-      function trackKimonoCheckout() {
+      // 跨網域 handoff：依序從目前網址、進站暫存、_fbc Cookie 取得 fbclid
+      function readFbclid() {
+        try {
+          var current = new URLSearchParams(window.location.search).get('fbclid');
+          if (current) return current;
+        } catch (err) {}
+        try {
+          var stored = sessionStorage.getItem('yaran_landing_fbclid');
+          if (stored) return stored;
+        } catch (err) {}
+        try {
+          var match = document.cookie.match(/(?:^|;\s*)_fbc=([^;]+)/);
+          if (match) {
+            var parts = decodeURIComponent(match[1]).split('.');
+            if (parts.length >= 4) return parts.slice(3).join('.');
+          }
+        } catch (err) {}
+        return null;
+      }
+
+      function appendFbclid(a) {
+        var fbclid = readFbclid();
+        if (!fbclid) return;
+        try {
+          var dest = new URL(a.href, window.location.origin);
+          if (!dest.searchParams.has('fbclid')) {
+            dest.searchParams.set('fbclid', fbclid);
+            a.href = dest.toString();
+          }
+        } catch (err) {}
+      }
+
+      // 和服預約表單與活動報名按鈕：帶與 ViewContent 相同的頁面參數（#fb-view-content），總覽頁沒有單一項目就不帶
+      function trackCheckoutWithPageParams() {
         var params;
         try {
           var el = document.getElementById('fb-view-content');
@@ -139,7 +174,11 @@ const patterns = Object.keys(import.meta.glob('/public/patterns/*.png')).map(
         var a = e.target.closest('a[href]');
         if (!a) return;
         var href = a.getAttribute('href');
-        if (href === kimonoBookingHref) return trackKimonoCheckout();
+        if (href === kimonoBookingHref) return trackCheckoutWithPageParams();
+        if (a.hasAttribute('data-event-signup') && href.indexOf('frametime.app') === -1) {
+          appendFbclid(a);
+          return trackCheckoutWithPageParams();
+        }
         if (href.indexOf('frametime.app') === -1) return;
 
         // Original ad attribution: current page URL first, else the UTM saved on landing
@@ -170,6 +209,7 @@ const patterns = Object.keys(import.meta.glob('/public/patterns/*.png')).map(
           });
           a.href = dest.toString();
         } catch (err) {}
+        appendFbclid(a);
 
         if (window.fbq) fbq('track', 'InitiateCheckout', handoff);
       });

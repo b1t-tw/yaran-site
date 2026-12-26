@@ -26,7 +26,7 @@ const state = now < deadline.getTime() ? "open" : now < end.getTime() ? "closed"
       </span>
     ) : (
       signupUrl && (
-        <a data-state="open" class="btn btn-cta" href={signupUrl} target="_blank" rel="noopener" hidden={state !== "open"}>
+        <a data-state="open" data-event-signup class="btn btn-cta" href={signupUrl} target="_blank" rel="noopener" hidden={state !== "open"}>
           <span class="btn-label">立即報名</span>
           <span class="btn-icon"><Icon name="mdi:arrow-top-right" class="text-lg" /></span>
         </a>
